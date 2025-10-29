@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Kuiz Pink ♡</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg,#ffd6e0,#ffe8f0,#fff3f8);
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  min-height:100vh; margin:0; color:#6d6875;
+}
+h1 { color:#ff6b81; margin-top:20px; text-shadow:0 0 8px #ffd6e0; }
+#quizBox {
+  background:#ffe0e6; border-radius:20px; padding:20px; width:90%; max-width:500px;
+  box-shadow:0 5px 15px rgba(255,182,193,0.5); margin-top:20px;
+}
+.question { font-size:20px; margin-bottom:15px;}
+.options { display:flex; flex-direction:column;}
+.optionBtn {
+  margin:5px 0; padding:10px 15px; border-radius:15px; border:none;
+  background: linear-gradient(90deg,#ff99ac,#ffc2d1); color:white; font-weight:bold;
+  cursor:pointer; transition:all 0.2s;
+}
+.optionBtn:hover { transform:scale(1.05); background: linear-gradient(90deg,#ff8fab,#ffb6c1);}
+.optionBtn.correct { background:#4CAF50;}
+.optionBtn.wrong { background:#FF3B3B;}
+#score { margin-top:15px; font-weight:bold; text-align:center;}
+#nextBtn { margin-top:15px; padding:10px 25px; border-radius:25px; border:none; 
+  background:linear-gradient(90deg,#ff99ac,#ffc2d1); color:white; font-weight:bold; cursor:pointer; transition:all 0.3s;}
+#nextBtn:hover { transform:scale(1.05); background:linear-gradient(90deg,#ff8fab,#ffb6c1);}
+</style>
+</head>
+<body>
+
+<h1>Game Kuiz Pink ♡</h1>
+<div id="quizBox">
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <button id="nextBtn" style="display:none;">Soal Selanjutnya</button>
+  <div id="score">Skor: 0</div>
+</div>
+
+<audio id="correctSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_837e6a7f6a.mp3?filename=correct-6341.mp3"></audio>
+<audio id="wrongSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1d6f3c7e4d.mp3?filename=wrong-6342.mp3"></audio>
+
+<script>
+// ===== DATA KUIS =====
+const quizData = [
+  { question:"Ibukota Indonesia?", options:["Jakarta","Bandung","Surabaya","Bali"], answer:"Jakarta" },
+  { question:"Bahasa resmi Indonesia?", options:["Inggris","Indonesia","Jawa","Sunda"], answer:"Indonesia" },
+  { question:"Gunung tertinggi di dunia?", options:["Everest","Merapi","Bromo","Rinjani"], answer:"Everest" },
+  { question:"Planet terdekat ke matahari?", options:["Bumi","Merkurius","Mars","Venus"], answer:"Merkurius" },
+  { question:"Warna campuran merah + putih?", options:["Pink","Ungu","Oranye","Hijau"], answer:"Pink" }
+];
+
+let current = 0;
+let score = 0;
+
+// ===== RENDER SOAL =====
+function renderQuiz(){
+  const q = quizData[current];
+  document.getElementById("question").textContent = q.question;
+  const opts = document.getElementById("options");
+  opts.innerHTML="";
+  q.options.forEach(opt=>{
+    const btn=document.createElement("button");
+    btn.className="optionBtn";
+    btn.textContent=opt;
+    btn.onclick=()=>checkAnswer(btn,opt);
+    opts.appendChild(btn);
+  });
+  document.getElementById("nextBtn").style.display="none";
+}
+
+// ===== CHECK ANSWER =====
+function checkAnswer(btn,opt){
+  const correct = quizData[current].answer;
+  if(opt===correct){
+    btn.classList.add("correct");
+    score+=10;
+    document.getElementById("correctSound").play();
+  } else{
+    btn.classList.add("wrong");
+    document.getElementById("wrongSound").play();
+    score-=5;
+    // tandai jawaban benar
+    [...document.getElementsByClassName("optionBtn")].forEach(b=>{
+      if(b.textContent===correct) b.classList.add("correct");
+    });
+  }
+  [...document.getElementsByClassName("optionBtn")].forEach(b=>b.disabled=true);
+  document.getElementById("score").textContent=`Skor: ${score}`;
+  document.getElementById("nextBtn").style.display="block";
+}
+
+// ===== NEXT QUESTION =====
+document.getElementById("nextBtn").onclick=()=>{
+  current++;
+  if(current>=quizData.length){
+    alert(`Kuis selesai! Skor akhir: ${score}`);
+    current=0;
+    score=0;
+  }
+  renderQuiz();
+}
+
+// ===== START =====
+renderQuiz();
+</script>
+
+</body>
+</html>
